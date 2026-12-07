@@ -182,15 +182,65 @@ vlabel();
 let gen=0,ctrl=null,clearTimer=null;
 function resetState(){busy=false;st.classList.remove('thinking');stext.textContent='待機中'}
 async function send(t){
- t=t.trim();if(!t)return;
- hist.push({role:'user',content:t,t:Date.now()});save();add('me','',t);inp.value='';
- const request=SYS+'\nモード：'+document.getElementById('mode').value+memText()+'\n会話：\n'+hist.slice(-12).map(m=>m.role+': '+m.content).join('\n');
- const panel=document.createElement('div');panel.className='msg ai';
- const info=document.createElement('p');info.textContent='依頼文をコピーしてAIに貼り付けてね。記憶と直近の会話も含まれます。';panel.append(info);
- const ta=document.createElement('textarea');ta.value=request;ta.readOnly=true;ta.style.width='100%';ta.rows=5;panel.append(ta);
- const copy=document.createElement('button');copy.textContent='依頼文をコピー';copy.onclick=async()=>{try{await navigator.clipboard.writeText(request);copy.textContent='コピー済み'}catch(e){ta.focus();ta.select();copy.textContent='選択した文章を手動でコピー'}};panel.append(copy);
- for(const [name,url] of [['ChatGPT','https://chatgpt.com/'],['Claude','https://claude.ai/']]){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=name+'を開く';link.style.cssText='display:block;color:#3fe0ea;padding:8px';panel.append(link)}
- log.append(panel);log.scrollTop=log.scrollHeight;
+  t=t.trim();
+  if(!t||busy)return;
+
+  const token=prompt('HAYATO_TOKENを入力してください');
+  if(!token)return;
+
+  busy=true;
+  const current=++gen;
+  ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl?.abort(),45000);
+
+  hist.push({role:'user',content:t,t:Date.now()});
+  save();
+  add('me','',t);
+  inp.value='';
+
+  try{
+    const response=await fetch(
+      'https://hayato-api.jianrenxiaoquan942.workers.dev/',
+      {
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'Authorization':'Bearer '+token
+        },
+        body:JSON.stringify({
+          message:SYS+'\nモード：'+
+          document.getElementById('mode').value+
+          memText()+'\n'+
+          JSON.stringify(hist.slice(-20))
+        }),
+        signal:ctrl.signal
+      }
+    );
+
+    if(!response.ok)throw new Error(response.status);
+
+    const data=await response.json();
+    if(current!==gen)return;
+
+    const reply=data.reply;
+    if(!reply)throw new Error('返答なし');
+
+    hist.push({role:'assistant',content:reply,t:Date.now()});
+    save();
+    add('ai','',reply);
+
+    if(voiceOn)speak(reply,1);
+
+  }catch(e){
+    if(current===gen)note('通信エラー：'+e.message);
+  }finally{
+    clearTimeout(timer);
+    if(current===gen){
+      ctrl=null;
+      resetState();
+      log.scrollTop=log.scrollHeight;
+    }
+  }
 }
 document.getElementById('reply').onclick=()=>{const t=prompt('AIからの返答を貼り付けてください');if(!t||!t.trim())return;hist.push({role:'assistant',content:t.trim(),t:Date.now()});save();add('ai','',t.trim());if(voiceOn)speak(t.trim())};
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();send(inp.value)});
