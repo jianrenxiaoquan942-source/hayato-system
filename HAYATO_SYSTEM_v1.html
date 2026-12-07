@@ -213,7 +213,7 @@ if (!token) {
           'Content-Type':'application/json',
           'Authorization':'Bearer '+token
         },
-        body:JSON.stringify(}
+        body:JSON.stringify({
             message:SYS+'\nあなたはけん専属のAI秘書HAYATOです。冷静、知的、忠実に対応してください。状況を分析し、必要な行動を自分で考え、優先順位を判断して提案してください。実際の作業を行う前には必ずけんの許可を得てください。実行できないことは正直に伝えてください。日常会話は自然で簡潔に答えてください。\nモード：'+
           document.getElementById('mode').value+
           memText()+'\n'+
