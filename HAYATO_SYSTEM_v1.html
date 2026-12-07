@@ -319,6 +319,122 @@ mic.onclick = () => {
     note('マイクを起動できませんでした');
   }
 };
+  const autoBtn = document.createElement('button');
+autoBtn.type = 'button';
+autoBtn.textContent = '音声待機：OFF';
+autoBtn.className = 'mbtn';
+mic.after(autoBtn);
+
+let autoVoice = false;
+
+autoBtn.onclick = () => {
+  autoVoice = !autoVoice;
+  autoBtn.textContent = autoVoice
+    ? '音声待機：ON'
+    : '音声待機：OFF';
+};
+  let awakened = false;
+let autoRec = null;
+let autoTimer = null;
+
+function autoListen() {
+  if (!autoVoice || document.hidden) return;
+
+  if (busy || listening ||
+      window.speechSynthesis?.speaking ||
+      window.speechSynthesis?.pending) {
+    autoTimer = setTimeout(autoListen, 800);
+    return;
+  }
+
+  if (!SR) {
+    stopAuto();
+    return;
+  }
+
+  const rec = new SR();
+  autoRec = rec;
+  rec.lang = 'ja-JP';
+  rec.continuous = false;
+  rec.interimResults = false;
+
+  rec.onstart = () => {
+    stext.textContent = awakened
+      ? '指示を聞いています'
+      : 'ハヤト呼び出し待機中';
+  };
+
+  rec.onresult = (e) => {
+    if (!autoVoice) return;
+    const text = e.results[0][0].transcript;
+
+    if (/待機して|会話終了/.test(text)) {
+      awakened = false;
+      return;
+    }
+
+    if (!awakened) {
+      if (/ハヤト|はやと|隼人/i.test(text)) {
+        awakened = true;
+        speak('はい、けん。どうした？', 1);
+      }
+      return;
+    }
+
+    send(text);
+  };
+
+  rec.onerror = (e) => {
+    if (e.error !== 'no-speech' &&
+        e.error !== 'aborted') {
+      note('音声認識エラー：' + e.error);
+      stopAuto();
+    }
+  };
+
+  rec.onend = () => {
+    autoRec = null;
+    if (autoVoice) {
+      autoTimer = setTimeout(autoListen, 800);
+    }
+  };
+
+  try {
+    rec.start();
+  } catch (e) {
+    stopAuto();
+  }
+}
+
+function stopAuto() {
+  autoVoice = false;
+  awakened = false;
+  clearTimeout(autoTimer);
+  if (autoRec) autoRec.abort();
+  autoBtn.textContent = '音声待機：OFF';
+  mic.disabled = false;
+  if (!busy) resetState();
+}
+
+autoBtn.onclick = () => {
+  if (autoVoice) {
+    stopAuto();
+    return;
+  }
+
+  if (busy || listening) return;
+
+  autoVoice = true;
+  voiceOn = true;
+  vlabel();
+  mic.disabled = true;
+  autoBtn.textContent = '音声待機：ON';
+  autoListen();
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopAuto();
+});
 </script>
 </body>
 </html>
