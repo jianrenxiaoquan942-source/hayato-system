@@ -185,8 +185,14 @@ async function send(t){
   t=t.trim();
   if(!t||busy)return;
 
-  const token=prompt('HAYATO_TOKENを入力してください');
-  if(!token)return;
+  let token = localStorage.getItem('hayato-token');
+
+if (!token) {
+  token = prompt('HAYATO_TOKENを入力してください');
+  if (!token || !token.trim()) return;
+  token = token.trim();
+  localStorage.setItem('hayato-token', token);
+}
 
   busy=true;
   const current=++gen;
@@ -217,7 +223,11 @@ async function send(t){
       }
     );
 
-    if(!response.ok)throw new Error(response.status);
+    if (response.status === 401) {
+  localStorage.removeItem('hayato-token');
+  throw new Error('認証失敗。もう一度送信してください');
+}
+if (!response.ok) throw new Error(response.status);
 
     const data=await response.json();
     if(current!==gen)return;
