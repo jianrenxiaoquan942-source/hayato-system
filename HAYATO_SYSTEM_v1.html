@@ -266,6 +266,59 @@ document.getElementById('chips').addEventListener('click',e=>{if(e.target.tagNam
     gen++;if(ctrl){ctrl.abort();ctrl=null}resetState();stopSpeak();
     hist=[];save();log.innerHTML='';add('ai','',GREET);return}
   send(b.textContent)});
+  const mic = document.createElement('button');
+mic.type = 'button';
+mic.textContent = '🎙️';
+mic.setAttribute('aria-label', '音声入力');
+mic.style.cssText = 'width:46px;height:46px;flex:none;border-radius:50%;border:1px solid #3fe0ea;background:#122334;color:#3fe0ea;font-size:22px';
+inp.before(mic);
+
+const SR = window.SpeechRecognition ||
+           window.webkitSpeechRecognition;
+
+let listening = false;
+
+mic.onclick = () => {
+  if (!SR) {
+    alert('Safariで開くか、キーボードの音声入力を使ってね');
+    return;
+  }
+
+  if (listening || busy) return;
+
+  const rec = new SR();
+  rec.lang = 'ja-JP';
+  rec.continuous = false;
+  rec.interimResults = false;
+
+  rec.onstart = () => {
+    listening = true;
+    mic.textContent = '🔴';
+    document.getElementById('stext').textContent = '音声認識中';
+  };
+
+  rec.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    inp.value = text;
+    send(text);
+  };
+
+  rec.onerror = (e) => {
+    note('音声認識エラー：' + e.error);
+  };
+
+  rec.onend = () => {
+    listening = false;
+    mic.textContent = '🎙️';
+    if (!busy) resetState();
+  };
+
+  try {
+    rec.start();
+  } catch (e) {
+    note('マイクを起動できませんでした');
+  }
+};
 </script>
 </body>
 </html>
