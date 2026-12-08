@@ -435,7 +435,42 @@ autoBtn.onclick = () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopAuto();
 });
-  
+  const approvalBox = document.createElement('div');
+approvalBox.style.cssText = 'display:none;padding:10px;text-align:center;';
+
+const approveBtn = document.createElement('button');
+approveBtn.type = 'button';
+approveBtn.textContent = '承認する';
+approveBtn.className = 'mbtn';
+approveBtn.style.color = '#4ade80';
+
+const rejectBtn = document.createElement('button');
+rejectBtn.type = 'button';
+rejectBtn.textContent = '拒否する';
+rejectBtn.className = 'mbtn';
+rejectBtn.style.color = '#f87171';
+
+approvalBox.append(approveBtn, rejectBtn);
+autoBtn.parentElement.after(approvalBox);
+
+let pendingAction = null;
+function requestApproval(action) {
+  pendingAction = action;
+  approvalBox.style.display = 'block';
+}
+ approveBtn.onclick = () => {
+  if (!pendingAction) return;
+  pendingAction = null;
+  approvalBox.style.display = 'none';
+  note('承認しました');
+};
+
+rejectBtn.onclick = () => {
+  pendingAction = null;
+  approvalBox.style.display = 'none';
+  note('拒否しました');
+};
+  requestApproval('動作テスト');
 </script>
 </body>
 </html>
