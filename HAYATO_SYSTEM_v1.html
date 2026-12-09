@@ -522,7 +522,8 @@ taskBtn.onclick = () => {
 
     const list = tasks.map((task, i) =>
       (i + 1) + '. ' + task.action +
-      '\n状態：' + task.status
+      '\n状態：' + task.status +
+(task.result ? '\n実行結果：' + task.result : '')
     ).join('\n\n');
 
     alert('HAYATO 作業リスト\n\n' + list);
