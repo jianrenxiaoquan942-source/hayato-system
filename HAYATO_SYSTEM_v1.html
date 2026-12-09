@@ -470,9 +470,27 @@ approveBtn.onclick = () => {
   approvalBox.style.display = 'none';
   note('承認しました：' + action);
 
-  if (action === '動作テスト') {
-    note('実行テスト成功');
-  }
+try {
+  const tasks = JSON.parse(
+    localStorage.getItem('hayato-tasks') || '[]'
+  );
+
+  tasks.push({
+    action: action,
+    status: '承認済み・実行待ち',
+    time: new Date().toISOString()
+  });
+
+  localStorage.setItem(
+    'hayato-tasks', JSON.stringify(tasks)
+  );
+
+  note('作業リストへの登録成功');
+} catch (e) {
+  note('登録エラー：' + e.message);
+}
+
+
 };
 
  
