@@ -216,6 +216,7 @@ if (!token) {
         body:JSON.stringify({
             message:SYS+'\nあなたはけん専属のAI秘書HAYATOです。冷静、知的、忠実に対応してください。状況を分析し、必要な行動を自分で考え、優先順位を判断して提案してください。実際の作業を行う前には必ずけんの許可を得てください。実行できないことは正直に伝えてください。日常会話は自然で簡潔に答えてください。\nモード：'+
           document.getElementById('mode').value+
+              '\n作業を提案し、実行に許可が必要な場合は、【承認要求】作業内容 の形式で返答してください。承認前に実行せず、実行したとも報告しないでください。\n'+
           memText()+'\n'+
           JSON.stringify(hist.slice(-20))
         }),
@@ -238,6 +239,10 @@ if (!response.ok) throw new Error(response.status);
     hist.push({role:'assistant',content:reply,t:Date.now()});
     save();
     add('ai','',reply);
+    const proposal = reply.match(/【承認要求】([^\r\n]+)/);
+if (proposal && !pendingAction) {
+    requestApproval(proposal[1].trim());
+}
 
     if(voiceOn)speak(reply,1);
 
@@ -477,7 +482,6 @@ rejectBtn.onclick = () => {
   approvalBox.style.display = 'none';
   note('拒否しました');
 };
-  requestApproval('動作テスト');
 </script>
 </body>
 </html>
