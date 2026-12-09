@@ -543,9 +543,32 @@ runBtn.onclick = () => {
       localStorage.getItem('hayato-tasks') || '[]'
     );
 
+    const actions = {
+      '現在時刻を取得': () =>
+        new Date().toLocaleString('ja-JP'),
+
+      '現在の日付を取得': () =>
+        new Date().toLocaleDateString('ja-JP'),
+
+      '曜日を取得': () =>
+        new Date().toLocaleDateString('ja-JP', {
+          weekday: 'long'
+        }),
+
+      '作業件数を取得': () =>
+        tasks.length + '件',
+
+      '未完了の作業を確認': () =>
+        tasks.filter(t =>
+          t.status !== '実行完了'
+        ).length + '件（今回の確認作業を含む）'
+    };
+
     const task = tasks.find(t =>
       t.status === '承認済み・実行待ち' &&
-      t.action === '現在時刻を取得'
+      Object.prototype.hasOwnProperty.call(
+        actions, t.action
+      )
     );
 
     if (!task) {
@@ -553,7 +576,7 @@ runBtn.onclick = () => {
       return;
     }
 
-    const result = new Date().toLocaleString('ja-JP');
+    const result = actions[task.action]();
 
     task.status = '実行完了';
     task.result = result;
@@ -562,7 +585,7 @@ runBtn.onclick = () => {
       'hayato-tasks', JSON.stringify(tasks)
     );
 
-    note('実行完了：現在時刻 ' + result);
+    note('実行完了：' + result);
 
   } catch (e) {
     note('実行エラー：' + e.message);
