@@ -530,7 +530,43 @@ taskBtn.onclick = () => {
     note('読み込みエラー：' + e.message);
   }
 };
+const runBtn = document.createElement('button');
+runBtn.type = 'button';
+runBtn.textContent = '作業を実行';
+runBtn.style.cssText = taskBtn.style.cssText;
+taskBtn.after(runBtn);
 
+runBtn.onclick = () => {
+  try {
+    const tasks = JSON.parse(
+      localStorage.getItem('hayato-tasks') || '[]'
+    );
+
+    const task = tasks.find(t =>
+      t.status === '承認済み・実行待ち' &&
+      t.action === '現在時刻を取得'
+    );
+
+    if (!task) {
+      note('実行可能な作業がありません');
+      return;
+    }
+
+    const result = new Date().toLocaleString('ja-JP');
+
+    task.status = '実行完了';
+    task.result = result;
+
+    localStorage.setItem(
+      'hayato-tasks', JSON.stringify(tasks)
+    );
+
+    note('実行完了：現在時刻 ' + result);
+
+  } catch (e) {
+    note('実行エラー：' + e.message);
+  }
+};
 </script>
 </body>
 </html>
