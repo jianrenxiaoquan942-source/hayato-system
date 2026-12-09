@@ -457,13 +457,20 @@ let pendingAction = null;
 function requestApproval(action) {
   pendingAction = action;
   approvalBox.style.display = 'block';
-}
- approveBtn.onclick = () => {
+ } 
+approveBtn.onclick = () => {
   if (!pendingAction) return;
+  const action = pendingAction;
   pendingAction = null;
   approvalBox.style.display = 'none';
-  note('承認しました');
+  note('承認しました：' + action);
+
+  if (action === '動作テスト') {
+    note('実行テスト成功');
+  }
 };
+
+ 
 
 rejectBtn.onclick = () => {
   pendingAction = null;
