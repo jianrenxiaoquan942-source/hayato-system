@@ -500,6 +500,37 @@ rejectBtn.onclick = () => {
   approvalBox.style.display = 'none';
   note('拒否しました');
 };
+  
+const taskBtn = document.createElement('button');
+taskBtn.type = 'button';
+taskBtn.textContent = '作業リスト';
+taskBtn.style.cssText =
+  'color:#39dce8;background:#0d1620;border:1px solid #24485b;border-radius:20px;padding:10px 20px;margin:8px;';
+
+approvalBox.after(taskBtn);
+
+taskBtn.onclick = () => {
+  try {
+    const tasks = JSON.parse(
+      localStorage.getItem('hayato-tasks') || '[]'
+    );
+
+    if (tasks.length === 0) {
+      alert('登録された作業はありません');
+      return;
+    }
+
+    const list = tasks.map((task, i) =>
+      (i + 1) + '. ' + task.action +
+      '\n状態：' + task.status
+    ).join('\n\n');
+
+    alert('HAYATO 作業リスト\n\n' + list);
+  } catch (e) {
+    note('読み込みエラー：' + e.message);
+  }
+};
+
 </script>
 </body>
 </html>
