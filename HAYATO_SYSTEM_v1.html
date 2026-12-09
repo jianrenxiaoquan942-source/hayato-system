@@ -486,6 +486,45 @@ try {
   );
 
   note('作業リストへの登録成功');
+const autoActions = {
+  '現在時刻を取得': () =>
+    new Date().toLocaleString('ja-JP'),
+
+  '現在の日付を取得': () =>
+    new Date().toLocaleDateString('ja-JP'),
+
+  '曜日を取得': () =>
+    new Date().toLocaleDateString('ja-JP', {
+      weekday: 'long'
+    }),
+
+  '作業件数を取得': () =>
+    tasks.length + '件',
+
+  '未完了の作業を確認': () =>
+    tasks.filter(t =>
+      t.status !== '実行完了'
+    ).length + '件（今回の確認作業を含む）'
+};
+
+if (
+  Object.prototype.hasOwnProperty.call(
+    autoActions, action
+  )
+) {
+  const task = tasks[tasks.length - 1];
+
+  task.result = autoActions[action]();
+  task.status = '実行完了';
+
+  localStorage.setItem(
+    'hayato-tasks', JSON.stringify(tasks)
+  );
+
+  note('自動実行完了：' + task.result);
+} else {
+  note('未対応の作業：実行待ち');
+}  
 } catch (e) {
   note('登録エラー：' + e.message);
 }
