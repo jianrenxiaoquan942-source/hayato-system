@@ -591,6 +591,69 @@ runBtn.onclick = () => {
     note('実行エラー：' + e.message);
   }
 };
+  const batchBtn = document.createElement('button');
+batchBtn.type = 'button';
+batchBtn.textContent = '一括実行';
+batchBtn.style.cssText = runBtn.style.cssText;
+runBtn.after(batchBtn);
+
+batchBtn.onclick = () => {
+  try {
+    const tasks = JSON.parse(
+      localStorage.getItem('hayato-tasks') || '[]'
+    );
+
+    const actions = {
+      '現在時刻を取得': () =>
+        new Date().toLocaleString('ja-JP'),
+
+      '現在の日付を取得': () =>
+        new Date().toLocaleDateString('ja-JP'),
+
+      '曜日を取得': () =>
+        new Date().toLocaleDateString('ja-JP', {
+          weekday: 'long'
+        }),
+
+      '作業件数を取得': () =>
+        tasks.length + '件',
+
+      '未完了の作業を確認': () =>
+        tasks.filter(t =>
+          t.status !== '実行完了'
+        ).length + '件（確認時点）'
+    };
+
+    let count = 0;
+
+    for (const task of tasks) {
+      if (
+        task.status === '承認済み・実行待ち' &&
+        Object.prototype.hasOwnProperty.call(
+          actions, task.action
+        )
+      ) {
+        task.result = actions[task.action]();
+        task.status = '実行完了';
+        count++;
+      }
+    }
+
+    if (count === 0) {
+      note('実行可能な作業がありません');
+      return;
+    }
+
+    localStorage.setItem(
+      'hayato-tasks', JSON.stringify(tasks)
+    );
+
+    note('一括実行完了：' + count + '件');
+
+  } catch (e) {
+    note('一括実行エラー：' + e.message);
+  }
+};
 </script>
 </body>
 </html>
