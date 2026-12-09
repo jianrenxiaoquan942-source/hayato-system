@@ -693,6 +693,70 @@ batchBtn.onclick = () => {
     note('一括実行エラー：' + e.message);
   }
 };
+  
+const manageBtn = document.createElement('button');
+manageBtn.type = 'button';
+manageBtn.textContent = '作業管理';
+manageBtn.style.cssText = batchBtn.style.cssText;
+batchBtn.after(manageBtn);
+
+manageBtn.onclick = () => {
+  try {
+    const tasks = JSON.parse(
+      localStorage.getItem('hayato-tasks') || '[]'
+    );
+
+    const done = tasks.filter(
+      t => t.status === '実行完了'
+    );
+
+    const waiting = tasks.filter(
+      t => t.status !== '実行完了'
+    );
+
+    const choice = prompt(
+      'HAYATO 作業管理\n\n' +
+      '全作業：' + tasks.length + '件\n' +
+      '完了：' + done.length + '件\n' +
+      '未完了：' + waiting.length + '件\n\n' +
+      '1：未完了の作業を確認\n' +
+      '2：完了した作業を確認\n' +
+      '3：完了した作業を削除\n\n' +
+      '番号を入力してください'
+    );
+
+    if (choice === '1' || choice === '2') {
+      const selected = choice === '1'
+        ? waiting : done;
+
+      const list = selected.map((t, i) =>
+        (i + 1) + '. ' + t.action +
+        '\n状態：' + t.status +
+        (t.result ? '\n結果：' + t.result : '')
+      ).join('\n\n');
+
+      alert(list || '該当する作業はありません');
+    }
+
+    if (choice === '3') {
+      if (confirm(
+        '完了した作業 ' + done.length +
+        '件を削除しますか？'
+      )) {
+        localStorage.setItem(
+          'hayato-tasks',
+          JSON.stringify(waiting)
+        );
+
+        note('完了した作業を削除しました');
+      }
+    }
+
+  } catch (e) {
+    note('作業管理エラー：' + e.message);
+  }
+};
+
 </script>
 </body>
 </html>
