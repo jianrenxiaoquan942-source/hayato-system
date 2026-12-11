@@ -509,12 +509,12 @@ const autoActions = {
 
 if (
   Object.prototype.hasOwnProperty.call(
-    autoActions, action
+    autoActions, normalizeAction(action)
   )
 ) {
   const task = tasks[tasks.length - 1];
 
-  task.result = autoActions[action]();
+  task.result = autoActions[normalizeAction(action)]();
   task.status = '実行完了';
 
   localStorage.setItem(
@@ -606,7 +606,7 @@ runBtn.onclick = () => {
     const task = tasks.find(t =>
       t.status === '承認済み・実行待ち' &&
       Object.prototype.hasOwnProperty.call(
-        actions, t.action
+        actions, normalizeAction(t.action)
       )
     );
 
@@ -615,7 +615,7 @@ runBtn.onclick = () => {
       return;
     }
 
-    const result = actions[task.action]();
+    const result = actions[normalizeAction(task.action)]();
 
     task.status = '実行完了';
     task.result = result;
@@ -669,10 +669,10 @@ batchBtn.onclick = () => {
       if (
         task.status === '承認済み・実行待ち' &&
         Object.prototype.hasOwnProperty.call(
-          actions, task.action
+          actions, normalizeAction(task.action)
         )
       ) {
-        task.result = actions[task.action]();
+        task.result = actions[normalizeAction(task.action)]();
         task.status = '実行完了';
         count++;
       }
@@ -789,7 +789,7 @@ checkBtn.onclick = () => {
     const list = waiting.map((task, i) => {
       let result;
 
-      if (supported.includes(task.action)) {
+      if (supported.includes(normalizeAction(task.action))) {
         result = '実行可能';
 
       } else if (
@@ -819,6 +819,51 @@ checkBtn.onclick = () => {
     note('判定エラー：' + e.message);
   }
 };
+
+function normalizeAction(action) {
+  const text = String(action || '').trim()
+    .replace(/[？?。！!]+$/g, '');
+
+  const groups = [
+    [
+      '現在時刻を取得',
+      '現在時刻の取得',
+      '今何時',
+      '現在時刻を教えて',
+      '時間を教えて'
+    ],
+    [
+      '現在の日付を取得',
+      '現在の日付の取得',
+      '今日は何日',
+      '今日の日付を教えて'
+    ],
+    [
+      '曜日を取得',
+      '曜日の取得',
+      '今日は何曜日',
+      '曜日を教えて'
+    ],
+    [
+      '作業件数を取得',
+      '作業件数の取得',
+      '作業は何件'
+    ],
+    [
+      '未完了の作業を確認',
+      '未完了作業の確認',
+      '残りの作業を確認'
+    ]
+  ];
+
+  for (const group of groups) {
+    if (group.includes(text)) {
+      return group[0];
+    }
+  }
+
+  return action;
+}
 
 </script>
 </body>
