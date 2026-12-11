@@ -757,6 +757,69 @@ manageBtn.onclick = () => {
   }
 };
 
+const checkBtn = document.createElement('button');
+checkBtn.type = 'button';
+checkBtn.textContent = '実行可否を確認';
+checkBtn.style.cssText = manageBtn.style.cssText;
+manageBtn.after(checkBtn);
+
+checkBtn.onclick = () => {
+  try {
+    const tasks = JSON.parse(
+      localStorage.getItem('hayato-tasks') || '[]'
+    );
+
+    const supported = [
+      '現在時刻を取得',
+      '現在の日付を取得',
+      '曜日を取得',
+      '作業件数を取得',
+      '未完了の作業を確認'
+    ];
+
+    const waiting = tasks.filter(
+      t => t.status !== '実行完了'
+    );
+
+    if (waiting.length === 0) {
+      alert('未完了の作業はありません');
+      return;
+    }
+
+    const list = waiting.map((task, i) => {
+      let result;
+
+      if (supported.includes(task.action)) {
+        result = '実行可能';
+
+      } else if (
+        /ブルーライト|通知ブロック|iPhone本体/.test(
+          task.action
+        )
+      ) {
+        result =
+          '直接実行不可\n' +
+          '代替案：iPhoneの設定や' +
+          'ショートカットを利用';
+
+      } else {
+        result =
+          '未対応の作業\n' +
+          '必要な機能の追加を検討';
+      }
+
+      return (i + 1) + '. ' + task.action +
+        '\n判定：' + result;
+
+    }).join('\n\n');
+
+    alert('HAYATO 実行可否判定\n\n' + list);
+
+  } catch (e) {
+    note('判定エラー：' + e.message);
+  }
+};
+
 </script>
 </body>
 </html>
